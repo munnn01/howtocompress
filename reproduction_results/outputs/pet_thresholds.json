@@ -1,0 +1,110 @@
+{
+  "MOT17-02": {
+    "seq": "MOT17-02",
+    "num_frames": 1,
+    "threshold_inside": 0.9875,
+    "threshold_outside": 0.8745,
+    "mean_mb_ssim": 0.8293,
+    "quantiles": {
+      "p50": 0.8745,
+      "p60": 0.9126,
+      "p70": 0.9459,
+      "p80": 0.9707,
+      "p85": 0.9803,
+      "p90": 0.9875,
+      "p95": 0.9935
+    },
+    "config_threshold_inside": 0.988,
+    "config_threshold_outside": 0.921
+  },
+  "MOT17-04": {
+    "seq": "MOT17-04",
+    "num_frames": 1,
+    "threshold_inside": 0.9952,
+    "threshold_outside": 0.9613,
+    "mean_mb_ssim": 0.9117,
+    "quantiles": {
+      "p50": 0.9613,
+      "p60": 0.9766,
+      "p70": 0.9845,
+      "p80": 0.9903,
+      "p85": 0.9927,
+      "p90": 0.9952,
+      "p95": 0.9972
+    },
+    "config_threshold_inside": 0.993,
+    "config_threshold_outside": 0.965
+  },
+  "MOT17-09": {
+    "seq": "MOT17-09",
+    "num_frames": 1,
+    "threshold_inside": 0.9799,
+    "threshold_outside": 0.8954,
+    "mean_mb_ssim": 0.8601,
+    "quantiles": {
+      "p50": 0.8954,
+      "p60": 0.9222,
+      "p70": 0.9453,
+      "p80": 0.9641,
+      "p85": 0.9723,
+      "p90": 0.9799,
+      "p95": 0.9886
+    },
+    "config_threshold_inside": 0.982,
+    "config_threshold_outside": 0.931
+  },
+  "MOT17-10": {
+    "seq": "MOT17-10",
+    "num_frames": 1,
+    "threshold_inside": 0.9921,
+    "threshold_outside": 0.9511,
+    "mean_mb_ssim": 0.9055,
+    "quantiles": {
+      "p50": 0.9511,
+      "p60": 0.9687,
+      "p70": 0.9788,
+      "p80": 0.9861,
+      "p85": 0.989,
+      "p90": 0.9921,
+      "p95": 0.9955
+    },
+    "config_threshold_inside": 0.993,
+    "config_threshold_outside": 0.971
+  },
+  "MOT17-11": {
+    "seq": "MOT17-11",
+    "num_frames": 1,
+    "threshold_inside": 0.9903,
+    "threshold_outside": 0.9445,
+    "mean_mb_ssim": 0.9211,
+    "quantiles": {
+      "p50": 0.9445,
+      "p60": 0.962,
+      "p70": 0.9746,
+      "p80": 0.9831,
+      "p85": 0.9869,
+      "p90": 0.9903,
+      "p95": 0.9946
+    },
+    "config_threshold_inside": 0.991,
+    "config_threshold_outside": 0.947
+  },
+  "MOT17-13": {
+    "seq": "MOT17-13",
+    "num_frames": 1,
+    "threshold_inside": 0.9899,
+    "threshold_outside": 0.9218,
+    "mean_mb_ssim": 0.8865,
+    "quantiles": {
+      "p50": 0.9218,
+      "p60": 0.9458,
+      "p70": 0.9662,
+      "p80": 0.9799,
+      "p85": 0.9852,
+      "p90": 0.9899,
+      "p95": 0.9949
+    },
+    "config_threshold_inside": 0.991,
+    "config_threshold_outside": 0.952
+  }
+}

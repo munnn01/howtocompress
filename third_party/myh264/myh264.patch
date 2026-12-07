@@ -1,0 +1,345 @@
+diff --git a/ffmpeg/libavcodec/h264_slice.c b/ffmpeg/libavcodec/h264_slice.c
+index 44bfc2d..3bbfe90 100644
+--- a/ffmpeg/libavcodec/h264_slice.c
++++ b/ffmpeg/libavcodec/h264_slice.c
+@@ -2640,12 +2640,12 @@ static int decode_slice(struct AVCodecContext *avctx, void *arg)
+ 
+     /* qizheng: my own fields */
+     uint8_t *dest_y_ours;
+-    FILE* decoded_u_values_fptr = fopen("/Users/qizhengzhang/Desktop/x264/decoder_u_values", "w");
+-    FILE* decoded_u_qps_fptr = fopen("/Users/qizhengzhang/Desktop/x264/decoder_u_qps", "w");
+-    FILE* decoded_v_qps_fptr = fopen("/Users/qizhengzhang/Desktop/x264/decoder_v_qps", "w");
+-    FILE* encoder_uv_qps_fptr = fopen("/Users/qizhengzhang/Desktop/x264/empirical_chroma_qp_matrix_file", "r");
+-    FILE* tmp_fptr = fopen("/Users/qizhengzhang/Desktop/x264/real_u_qp_values", "w");
+-    FILE* tmp2_fptr = fopen("/Users/qizhengzhang/Desktop/x264/real_y_qp_values", "w");
++    FILE* decoded_u_values_fptr = fopen("/dev/null", "w");
++    FILE* decoded_u_qps_fptr = fopen("/dev/null", "w");
++    FILE* decoded_v_qps_fptr = fopen("/dev/null", "w");
++    FILE* encoder_uv_qps_fptr = fopen("/dev/null", "r");
++    FILE* tmp_fptr = fopen("/dev/null", "w");
++    FILE* tmp2_fptr = fopen("/dev/null", "w");
+     // int* uv_qps_matrix = av_malloc(3600);
+     // for (int i = 0; i < 3600; i++) {
+     //     fscanf(encoder_uv_qps_fptr, "%d ", &uv_qps_matrix[i]);
+diff --git a/ffmpeg/libavcodec/x86/mathops.h b/ffmpeg/libavcodec/x86/mathops.h
+index 6298f5e..549b2ff 100644
+--- a/ffmpeg/libavcodec/x86/mathops.h
++++ b/ffmpeg/libavcodec/x86/mathops.h
+@@ -115,7 +115,7 @@ __asm__ volatile(\
+ static inline  int32_t NEG_SSR32( int32_t a, int8_t s){
+     __asm__ ("sarl %1, %0\n\t"
+          : "+r" (a)
+-         : "ic" ((uint8_t)(-s))
++         : "Ic" ((uint8_t)(-s))
+     );
+     return a;
+ }
+@@ -124,7 +124,7 @@ static inline  int32_t NEG_SSR32( int32_t a, int8_t s){
+ static inline uint32_t NEG_USR32(uint32_t a, int8_t s){
+     __asm__ ("shrl %1, %0\n\t"
+          : "+r" (a)
+-         : "ic" ((uint8_t)(-s))
++         : "Ic" ((uint8_t)(-s))
+     );
+     return a;
+ }
+diff --git a/ffmpeg/libswscale/swscale.c b/ffmpeg/libswscale/swscale.c
+index 2778a56..8b0b39c 100644
+--- a/ffmpeg/libswscale/swscale.c
++++ b/ffmpeg/libswscale/swscale.c
+@@ -1077,6 +1077,7 @@ int attribute_align_arg sws_scale(struct SwsContext *c,
+     // exit(0);
+ 
+     /* directly write YUV and RGB values of current frame to files */
++#if 0 /* myh264_sws_disabled */
+     FILE* y_fptr = fopen("/Users/qizhengzhang/Desktop/x264/yuv_rgb_data/y_values_decoder", "w+");
+     FILE* u_fptr = fopen("/Users/qizhengzhang/Desktop/x264/yuv_rgb_data/u_values_decoder", "w+");
+     FILE* v_fptr = fopen("/Users/qizhengzhang/Desktop/x264/yuv_rgb_data/v_values_decoder", "w+");
+@@ -1110,6 +1111,8 @@ int attribute_align_arg sws_scale(struct SwsContext *c,
+         }
+         fprintf(rgb_fptr, "\n");
+     }
++#endif
++
+ 
+     // printf("print src2 Y after swscale\n");
+     // for (int i = 0; i < 16; i++) {
+diff --git a/x264/encoder/encoder.c b/x264/encoder/encoder.c
+index 48ae8a4..782fb85 100755
+--- a/x264/encoder/encoder.c
++++ b/x264/encoder/encoder.c
+@@ -2933,19 +2933,47 @@ static intptr_t slice_write( x264_t *h )
+     // qizheng: read the operation mode here
+     // note that if we have many frames, we may have to move these
+     // FILE* operation_mode_fptr = fopen("/Users/qizhengzhang/Desktop/x264/operation_mode_file", "r");
+-    FILE* error_bound_matrix_fptr;
+-    FILE* designated_qp_matrix_fptr;
+-    // fscanf(operation_mode_fptr, "%d,", &h->operation_mode_flag);
+-    if (h->operation_mode_flag == 0) {
++    FILE* error_bound_matrix_fptr = NULL;
++    FILE* designated_qp_matrix_fptr = NULL;
++    const char* myh264_op_path = getenv("MYH264_OP_FILE");
++    if (!myh264_op_path || !myh264_op_path[0]) {
++        myh264_op_path = "/myh264/operation_mode_file";
++    }
++    const char* myh264_qp_path = getenv("MYH264_QP_FILE");
++    if (!myh264_qp_path || !myh264_qp_path[0]) {
++        myh264_qp_path = "/myh264/qp_matrix_file";
++    }
++    h->operation_mode_file = x264_fopen(myh264_op_path, "r");
++    h->operation_mode_flag = 20;
++    if (h->operation_mode_file) {
++        if (fscanf(h->operation_mode_file, "%d,", &h->operation_mode_flag) != 1) {
++            h->operation_mode_flag = 20;
++        }
++    }
++    h->qp_matrix_file = NULL;
++    if (h->operation_mode_flag == 20) {
++        h->qp_matrix_file = x264_fopen(myh264_qp_path, "r");
++        if (h->qp_matrix_file && h->fenc && h->fenc->i_frame > 0) {
++            int lines_to_skip = h->fenc->i_frame * h->mb.i_mb_height;
++            int skipped = 0;
++            int ch;
++            while (skipped < lines_to_skip && (ch = fgetc(h->qp_matrix_file)) != EOF) {
++                if (ch == '\n') skipped++;
++            }
++            if (skipped < lines_to_skip) {
++                rewind(h->qp_matrix_file);
++            }
++        }
++    }
++    if (h->operation_mode_flag == 0 && h->operation_mode_file) {
+         fscanf(h->operation_mode_file, "%d,", &h->universal_qp);
+-        // fscanf(operation_mode_fptr, "%d,", &h->universal_chroma_qp);
+     }
+-    else if (h->operation_mode_flag == 1) {
++    else if (h->operation_mode_flag == 1 && h->operation_mode_file) {
+         fscanf(h->operation_mode_file, "%d,", &h->universal_error_bound);
+         fscanf(h->operation_mode_file, "%d,", &h->universal_error_bound_u);
+         fscanf(h->operation_mode_file, "%d,", &h->universal_error_bound_v);
+     }
+-    else if (h->operation_mode_flag == 3) {
++    else if (h->operation_mode_flag == 3 && h->operation_mode_file) {
+         fscanf(h->operation_mode_file, "%d,", &h->universal_error_bound_rgb);
+     }
+     else if (h->operation_mode_flag == 4) {
+@@ -2954,38 +2982,11 @@ static intptr_t slice_write( x264_t *h )
+     else if (h->operation_mode_flag == 5) {
+         designated_qp_matrix_fptr = fopen("designated_qp_matrix_file", "r");
+     }
+-    else if (h->operation_mode_flag == 6) {
++    else if (h->operation_mode_flag == 6 && h->operation_mode_file) {
+         fscanf(h->operation_mode_file, "%d,", &h->num_groups);
+         fscanf(h->operation_mode_file, "%d,", &h->start_qp);
+     }
+ 
+-    // Qizheng added: introduce qp matrix here
+-    FILE* empirical_qp_matrix_fptr = fopen("empirical_qp_matrix_file", "w+");
+-    FILE* empirical_chroma_qp_matrix_fptr = fopen("empirical_chroma_qp_matrix_file", "w+");
+-    // FILE* empirical_error_matrix_fptr = fopen("/Users/qizhengzhang/Desktop/x264/empirical_error_matrix_file", "w+");
+-    //FILE* mb_size_matrix_fptr = fopen("/Users/qizhengzhang/Desktop/x264/mb_size_matrix_file", "w+");
+-    // h->qp_matrix = x264_malloc(3600);
+-    // h->chroma_qp_matrix = x264_malloc(3600);
+-    //h->error_matrix = x264_malloc(3600);
+-    //h->mb_size_matrix = x264_malloc(3600);
+-    FILE* mb_size_fptr = fopen("mb_size_matrix_file", "w+");
+-    FILE* qp_delta_size_fptr = fopen("qp_delta_size_file", "a");
+-
+-    /* file ptrs for writing yuv to file, i.e. p_src and p_dst */
+-    FILE* y_fptr = fopen("y_values_p_dst_encoder", "w+");
+-    FILE* u_fptr = fopen("u_values_p_dst_encoder", "w+");
+-    FILE* v_fptr = fopen("v_values_p_dst_encoder", "w+");
+-    FILE* y_src_fptr = fopen("y_values_p_src_encoder", "w+");
+-    FILE* u_src_fptr = fopen("u_values_p_src_encoder", "w+");
+-    FILE* v_src_fptr = fopen("v_values_p_src_encoder", "w+");
+-
+-    /* file ptrs for writing chroma qps to file */
+-    // FILE* encoded_uv_qps_fptr = fopen("/Users/qizhengzhang/Desktop/x264/encoder_uv_qps", "a");
+-    FILE* empirical_y_error_fptr = fopen("empirical_y_error_matrix_file", "w+");
+-    FILE* empirical_u_error_fptr = fopen("empirical_u_error_matrix_file", "w+");
+-    FILE* empirical_v_error_fptr = fopen("empirical_v_error_matrix_file", "w+");
+-    FILE* empirical_rgb_error_fptr = fopen("rgb_error_matrix_file", "w+");
+-
+     int i_skip;
+     int mb_xy, i_mb_x, i_mb_y;
+     /* NALUs other than the first use a 3-byte startcode.
+@@ -3038,7 +3039,9 @@ static intptr_t slice_write( x264_t *h )
+         h->sh.i_qp = h->start_qp; 
+     }
+     else if (h->operation_mode_flag == 20) {
+-        fscanf(h->qp_matrix_file, "%d ", &h->sh.i_qp);
++        if (h->qp_matrix_file && fscanf(h->qp_matrix_file, "%d", &h->sh.i_qp) == 1) {
++            h->sh.i_qp = x264_clip3(h->sh.i_qp, 0, 51);
++        }
+     }
+     h->sh.i_qp_delta = h->sh.i_qp - h->pps->i_pic_init_qp;
+ 
+@@ -3407,14 +3410,14 @@ static intptr_t slice_write( x264_t *h )
+ 
+         /* multi-frame QP designation mode */
+         else if (h->operation_mode_flag == 20) {
+-            if (i_mb_x + 1 >= h->mb.i_mb_width) {
+-                fscanf(h->qp_matrix_file, "%d \n", &h->mb.i_qp);
+-            }
+-            else if (mb_counter == 0) {
++            if (mb_counter == 0) {
+                 h->mb.i_qp = h->sh.i_qp;
+             }
++            else if (h->qp_matrix_file && fscanf(h->qp_matrix_file, "%d", &h->mb.i_qp) == 1) {
++                h->mb.i_qp = x264_clip3(h->mb.i_qp, 0, 51);
++            }
+             else {
+-                fscanf(h->qp_matrix_file, "%d ", &h->mb.i_qp);
++                h->mb.i_qp = h->sh.i_qp;
+             }
+             h->mb.i_chroma_qp = h->chroma_qp_table[h->mb.i_qp];
+             x264_macroblock_analyse( h );
+@@ -3567,8 +3570,7 @@ reencode:
+         // x264_log(h, X264_LOG_INFO, "after encode, chroma qp is: %d\n", h->mb.i_chroma_qp);
+         // h->mb.y_error = compute_y_error(h);
+         // h->mb.u_error = compute_u_error(h);
+-        // h->mb.v_error = compute_v_error(h);
+-        h->mb.rgb_error = compute_rgb_error(h);
++        // Patched myh264: skip debug compute_rgb_error
+         // x264_log(h, X264_LOG_INFO, "after encode, qp is %d\n", h->mb.i_qp);
+         // h->error_matrix[mb_counter] = h->mb.i_error;
+         // h->chroma_qp_matrix[mb_counter] = h->mb.i_chroma_qp;
+@@ -3594,11 +3596,7 @@ reencode:
+         //     fprintf(empirical_v_error_fptr, "\n");
+         // }
+ 
+-        /* qizheng: write empirical rgb error to files */
+-        fprintf(empirical_rgb_error_fptr, "%d ", h->mb.rgb_error);
+-        if (i_mb_x + 1 >= h->mb.i_mb_width) {
+-            fprintf(empirical_rgb_error_fptr, "\n");
+-        }
++        /* debug rgb dump disabled */
+ 
+         /* qizheng: write empirical qp delta bit size to files */
+         // if (i_mb_x + 1 >= h->mb.i_mb_width) {
+@@ -3644,15 +3642,7 @@ reencode:
+         //     printf("\n");
+         // }
+ 
+-        fprintf(empirical_qp_matrix_fptr, "%d ", h->mb.i_qp);
+-        if (i_mb_x + 1 >= h->mb.i_mb_width) {
+-            fprintf(empirical_qp_matrix_fptr, "\n");
+-        }
+-
+-        fprintf(empirical_chroma_qp_matrix_fptr, "%d ", h->mb.i_chroma_qp);
+-        if (i_mb_x + 1 >= h->mb.i_mb_width) {
+-            fprintf(empirical_chroma_qp_matrix_fptr, "\n");
+-        }
++        /* debug empirical qp dump disabled */
+ 
+         // qizheng: print out the reconstructed frame after encoding
+         pixel *p_dst;
+@@ -3726,55 +3716,7 @@ reencode:
+         //     }
+         // }
+ 
+-        /* write p_src yuv to files */
+-        p_src = h->mb.pic.p_fenc[0];
+-        for (int i = 0; i < 16; i++) {
+-            for (int j = 0; j < 16; j++) {
+-                fprintf(y_src_fptr, "%d ", p_src[j + i * FENC_STRIDE]);
+-            }
+-            fprintf(y_src_fptr, "\n");
+-        }
+-
+-        p_src = h->mb.pic.p_fenc[1];
+-        for (int i = 0; i < 8; i++) {
+-            for (int j = 0; j < 8; j++) {
+-                fprintf(u_src_fptr, "%d ", p_src[j + i * FENC_STRIDE]);
+-            }
+-            fprintf(u_src_fptr, "\n");
+-        }
+-
+-        p_src = h->mb.pic.p_fenc[2];
+-        for (int i = 0; i < 8; i++) {
+-            for (int j = 0; j < 8; j++) {
+-                fprintf(v_src_fptr, "%d ", p_src[j + i * FENC_STRIDE]);
+-            }
+-            fprintf(v_src_fptr, "\n");
+-        }
+-
+-        /* write p_dst yuv to files */
+-        p_dst = h->mb.pic.p_fdec[0];
+-        for (int i = 0; i < 16; i++) {
+-            for (int j = 0; j < 16; j++) {
+-                fprintf(y_fptr, "%d ", p_dst[j + i * FDEC_STRIDE]);
+-            }
+-            fprintf(y_fptr, "\n");
+-        }
+-
+-        p_dst = h->mb.pic.p_fdec[1];
+-        for (int i = 0; i < 8; i++) {
+-            for (int j = 0; j < 8; j++) {
+-                fprintf(u_fptr, "%d ", p_dst[j + i * FDEC_STRIDE]);
+-            }
+-            fprintf(u_fptr, "\n");
+-        }
+-
+-        p_dst = h->mb.pic.p_fdec[2];
+-        for (int i = 0; i < 8; i++) {
+-            for (int j = 0; j < 8; j++) {
+-                fprintf(v_fptr, "%d ", p_dst[j + i * FDEC_STRIDE]);
+-            }
+-            fprintf(v_fptr, "\n");
+-        }
++        /* debug yuv pixel dump disabled */
+ 
+         if( h->param.b_cabac )
+         {
+@@ -3825,10 +3767,7 @@ reencode:
+         //    x264_log(h, X264_LOG_INFO, "error is: %d (end)\n", h->mb.i_error);
+         //    x264_log(h, X264_LOG_INFO, "mb_size is: %d (end)\n", mb_size);
+         //}
+-        fprintf(mb_size_fptr, "%d ", mb_size);
+-        if (i_mb_x + 1 >= h->mb.i_mb_width) {
+-            fprintf(mb_size_fptr, "\n");
+-        }
++        /* debug mb_size dump disabled */
+ 
+         if( slice_max_size && (!SLICE_MBAFF || (i_mb_y&1)) )
+         {
+@@ -4004,8 +3943,13 @@ cont:
+         mb_counter++;
+     }
+ 
+-    if( h->sh.i_last_mb < h->sh.i_first_mb )
++    if( h->sh.i_last_mb < h->sh.i_first_mb ) {
++        if (h->qp_matrix_file) { fclose(h->qp_matrix_file); h->qp_matrix_file = NULL; }
++        if (h->operation_mode_file) { fclose(h->operation_mode_file); h->operation_mode_file = NULL; }
++        if (error_bound_matrix_fptr) { fclose(error_bound_matrix_fptr); }
++        if (designated_qp_matrix_fptr) { fclose(designated_qp_matrix_fptr); }
+         return 0;
++    }
+ 
+     h->out.nal[h->out.i_nal].i_last_mb = h->sh.i_last_mb;
+ 
+@@ -4081,6 +4025,10 @@ cont:
+     //x264_free(h->error_matrix);
+     //x264_free(h->mb_size_matrix);
+     */
++    if (h->qp_matrix_file) { fclose(h->qp_matrix_file); h->qp_matrix_file = NULL; }
++    if (h->operation_mode_file) { fclose(h->operation_mode_file); h->operation_mode_file = NULL; }
++    if (error_bound_matrix_fptr) { fclose(error_bound_matrix_fptr); }
++    if (designated_qp_matrix_fptr) { fclose(designated_qp_matrix_fptr); }
+     return 0;
+ }
+ 
+@@ -4822,10 +4770,9 @@ int     x264_encoder_encode( x264_t *h,
+     h->i_threadslice_start = 0;
+     h->i_threadslice_end = h->mb.i_mb_height;
+ 
+-    // Qizheng: add qp matrix file here
+-    h->operation_mode_file = x264_fopen("operation_mode_file", "r");
+-    fscanf(h->operation_mode_file, "%d,", &h->operation_mode_flag);
+-    h->qp_matrix_file = x264_fopen("qp_matrix_file", "r");
++    // Patched myh264: files are opened and closed per-slice inside slice_write() for thread safety & zero FD leaks
++    h->operation_mode_file = NULL;
++    h->qp_matrix_file = NULL;
+     // h->qp_matrix_file_test = x264_fopen("/Users/qizhengzhang/Desktop/x264/qp_matrix_file_test", "a+");
+ 
+     if( h->i_thread_frames > 1 )

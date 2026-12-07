@@ -1,0 +1,38 @@
+{
+  "MOT17-02": {
+    "best": "/content/pretrained/train/exp-accmpeg-1702-0.35q/best.pth",
+    "last": "/content/pretrained/train/exp-accmpeg-1702-0.35q/last.pth",
+    "checkpoint_dir": "/content/pretrained/train/exp-accmpeg-1702-0.35q",
+    "quantile": 0.35
+  },
+  "MOT17-04": {
+    "best": "/content/pretrained/train/exp-accmpeg-1704-0.35q/best.pth",
+    "last": "/content/pretrained/train/exp-accmpeg-1704-0.35q/last.pth",
+    "checkpoint_dir": "/content/pretrained/train/exp-accmpeg-1704-0.35q",
+    "quantile": 0.35
+  },
+  "MOT17-09": {
+    "best": "/content/pretrained/train/exp-accmpeg-1709-0.45q/best.pth",
+    "last": "/content/pretrained/train/exp-accmpeg-1709-0.45q/last.pth",
+    "checkpoint_dir": "/content/pretrained/train/exp-accmpeg-1709-0.45q",
+    "quantile": 0.45
+  },
+  "MOT17-10": {
+    "best": "/content/pretrained/train/exp-accmpeg-1710-0.45q/best.pth",
+    "last": "/content/pretrained/train/exp-accmpeg-1710-0.45q/last.pth",
+    "checkpoint_dir": "/content/pretrained/train/exp-accmpeg-1710-0.45q",
+    "quantile": 0.45
+  },
+  "MOT17-11": {
+    "best": "/content/pretrained/train/exp-accmpeg-1711-0.45q/best.pth",
+    "last": "/content/pretrained/train/exp-accmpeg-1711-0.45q/last.pth",
+    "checkpoint_dir": "/content/pretrained/train/exp-accmpeg-1711-0.45q",
+    "quantile": 0.45
+  },
+  "MOT17-13": {
+    "best": "/content/pretrained/train/exp-accmpeg-1713-0.45q/best.pth",
+    "last": "/content/pretrained/train/exp-accmpeg-1713-0.45q/last.pth",
+    "checkpoint_dir": "/content/pretrained/train/exp-accmpeg-1713-0.45q",
+    "quantile": 0.45
+  }
+}

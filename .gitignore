@@ -1,0 +1,53 @@
+# Python & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Local scratch & staging (keep workspace clean)
+.tmp/
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+
+# Datasets, raw/encoded video & runtime outputs (reproduction_results/outputs/ stays tracked)
+/data
+/data/
+/dataset/
+/datasets/
+/outputs/
+/results/
+/video-result/
+/video-result-*/
+/further_results/
+/first_frames/
+*.yuv
+*.mp4
+*.h264
+*.mkv
+*.avi
+*.jpg
+*.jpeg
+*.png
+
+# Pretrained weights & experiment logs (keep tracked reproduction_results/checkpoints/)
+/pretrained/
+wandb/
+runs/
+*.pt
+*.pth
+!reproduction_results/checkpoints/**/*.pt
+!reproduction_results/checkpoints/**/*.pth
+
+# External builds, IDE files, and paper PDF (link arXiv:2510.18409 instead)
+2510.18409*.pdf
+ffmpeg-*/
+mmsegmentation/
+/myh264/
+.vscode/
+.idea/
+.DS_Store

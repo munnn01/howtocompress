@@ -1,0 +1,74 @@
+{
+  "MOT17-02": {
+    "best": "/content/pretrained/train/exp1702-p0.1/best.pth",
+    "last": "/content/pretrained/train/exp1702-p0.1/last.pth",
+    "checkpoint_dir": "/content/pretrained/train/exp1702-p0.1",
+    "backbone": "mobilevitv2",
+    "use_rer": true,
+    "raw_logits": true,
+    "use_profiled_pet": true,
+    "threshold_inside": 0.9875,
+    "threshold_outside": 0.8745,
+    "tag": null
+  },
+  "MOT17-09": {
+    "best": "/content/pretrained/train/exp1709-h264/best.pth",
+    "last": "/content/pretrained/train/exp1709-h264/last.pth",
+    "checkpoint_dir": "/content/pretrained/train/exp1709-h264",
+    "backbone": "mobilevitv2",
+    "use_rer": true,
+    "raw_logits": true,
+    "use_profiled_pet": true,
+    "threshold_inside": 0.9799,
+    "threshold_outside": 0.8954,
+    "tag": null
+  },
+  "MOT17-04": {
+    "best": "/content/pretrained/train/exp1704-n3/best.pth",
+    "last": "/content/pretrained/train/exp1704-n3/last.pth",
+    "checkpoint_dir": "/content/pretrained/train/exp1704-n3",
+    "backbone": "mobilevitv2",
+    "use_rer": true,
+    "raw_logits": true,
+    "use_profiled_pet": true,
+    "threshold_inside": 0.9952,
+    "threshold_outside": 0.9613,
+    "tag": null
+  },
+  "MOT17-10": {
+    "best": "/content/pretrained/train/exp1710-h264/best.pth",
+    "last": "/content/pretrained/train/exp1710-h264/last.pth",
+    "checkpoint_dir": "/content/pretrained/train/exp1710-h264",
+    "backbone": "mobilevitv2",
+    "use_rer": true,
+    "raw_logits": true,
+    "use_profiled_pet": true,
+    "threshold_inside": 0.9921,
+    "threshold_outside": 0.9511,
+    "tag": null
+  },
+  "MOT17-13": {
+    "best": "/content/pretrained/train/exp1713-h264/best.pth",
+    "last": "/content/pretrained/train/exp1713-h264/last.pth",
+    "checkpoint_dir": "/content/pretrained/train/exp1713-h264",
+    "backbone": "mobilevitv2",
+    "use_rer": true,
+    "raw_logits": true,
+    "use_profiled_pet": true,
+    "threshold_inside": 0.9899,
+    "threshold_outside": 0.9218,
+    "tag": null
+  },
+  "MOT17-11": {
+    "best": "/content/pretrained/train/exp1711-h264/best.pth",
+    "last": "/content/pretrained/train/exp1711-h264/last.pth",
+    "checkpoint_dir": "/content/pretrained/train/exp1711-h264",
+    "backbone": "mobilevitv2",
+    "use_rer": true,
+    "raw_logits": true,
+    "use_profiled_pet": true,
+    "threshold_inside": 0.9903,
+    "threshold_outside": 0.9445,
+    "tag": null
+  }
+}

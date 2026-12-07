@@ -1,0 +1,218 @@
+[
+  {
+    "model": "how2compress",
+    "resolution": "640x480",
+    "input_shape": [
+      1,
+      3,
+      120,
+      160
+    ],
+    "gflops": 1.0828,
+    "gmacs": 0.5347,
+    "macs_per_pixel": 1740.44,
+    "params_m": 4.3914,
+    "peak_gpu_mem_mb": 23.51,
+    "latency_ms_mean": 9.933,
+    "latency_ms_std": 0.095,
+    "res_label": "480p"
+  },
+  {
+    "model": "how2compress",
+    "resolution": "1280x720",
+    "input_shape": [
+      1,
+      3,
+      180,
+      320
+    ],
+    "gflops": 3.3111,
+    "gmacs": 1.635,
+    "macs_per_pixel": 1774.12,
+    "params_m": 4.3914,
+    "peak_gpu_mem_mb": 36.84,
+    "latency_ms_mean": 10.703,
+    "latency_ms_std": 0.955,
+    "res_label": "720p"
+  },
+  {
+    "model": "how2compress",
+    "resolution": "1600x900",
+    "input_shape": [
+      1,
+      3,
+      228,
+      400
+    ],
+    "gflops": 5.1589,
+    "gmacs": 2.5472,
+    "macs_per_pixel": 1768.92,
+    "params_m": 4.3914,
+    "peak_gpu_mem_mb": 50.23,
+    "latency_ms_mean": 11.285,
+    "latency_ms_std": 0.829,
+    "res_label": "900p"
+  },
+  {
+    "model": "how2compress",
+    "resolution": "1920x1080",
+    "input_shape": [
+      1,
+      3,
+      272,
+      480
+    ],
+    "gflops": 7.2567,
+    "gmacs": 3.5826,
+    "macs_per_pixel": 1727.7,
+    "params_m": 4.3914,
+    "peak_gpu_mem_mb": 62.23,
+    "latency_ms_mean": 11.483,
+    "latency_ms_std": 0.194,
+    "res_label": "1080p"
+  },
+  {
+    "model": "accmpeg",
+    "resolution": "640x480",
+    "input_shape": [
+      1,
+      3,
+      120,
+      160
+    ],
+    "gflops": 0.2498,
+    "gmacs": 0.1223,
+    "macs_per_pixel": 398.12,
+    "params_m": 5.2983,
+    "peak_gpu_mem_mb": 57.65,
+    "latency_ms_mean": 9.28,
+    "latency_ms_std": 0.13,
+    "res_label": "480p"
+  },
+  {
+    "model": "accmpeg",
+    "resolution": "1280x720",
+    "input_shape": [
+      1,
+      3,
+      180,
+      320
+    ],
+    "gflops": 0.7511,
+    "gmacs": 0.3677,
+    "macs_per_pixel": 398.99,
+    "params_m": 11.4471,
+    "peak_gpu_mem_mb": 90.21,
+    "latency_ms_mean": 10.461,
+    "latency_ms_std": 0.377,
+    "res_label": "720p"
+  },
+  {
+    "model": "accmpeg",
+    "resolution": "1600x900",
+    "input_shape": [
+      1,
+      3,
+      228,
+      400
+    ],
+    "gflops": 1.2126,
+    "gmacs": 0.5938,
+    "macs_per_pixel": 412.36,
+    "params_m": 16.8273,
+    "peak_gpu_mem_mb": 118.07,
+    "latency_ms_mean": 11.105,
+    "latency_ms_std": 0.356,
+    "res_label": "900p"
+  },
+  {
+    "model": "accmpeg",
+    "resolution": "1920x1080",
+    "input_shape": [
+      1,
+      3,
+      272,
+      480
+    ],
+    "gflops": 1.6596,
+    "gmacs": 0.8122,
+    "macs_per_pixel": 391.71,
+    "params_m": 23.1298,
+    "peak_gpu_mem_mb": 151.27,
+    "latency_ms_mean": 11.885,
+    "latency_ms_std": 0.519,
+    "res_label": "1080p"
+  },
+  {
+    "model": "segformer",
+    "resolution": "640x480",
+    "input_shape": [
+      1,
+      3,
+      120,
+      160
+    ],
+    "gflops": 0.3327,
+    "gmacs": 0.1648,
+    "macs_per_pixel": 536.61,
+    "params_m": 3.3207,
+    "peak_gpu_mem_mb": 47.11,
+    "latency_ms_mean": 8.481,
+    "latency_ms_std": 0.409,
+    "res_label": "480p"
+  },
+  {
+    "model": "segformer",
+    "resolution": "1280x720",
+    "input_shape": [
+      1,
+      3,
+      180,
+      320
+    ],
+    "gflops": 1.0052,
+    "gmacs": 0.4981,
+    "macs_per_pixel": 540.42,
+    "params_m": 3.3207,
+    "peak_gpu_mem_mb": 51.95,
+    "latency_ms_mean": 8.659,
+    "latency_ms_std": 0.102,
+    "res_label": "720p"
+  },
+  {
+    "model": "segformer",
+    "resolution": "1600x900",
+    "input_shape": [
+      1,
+      3,
+      228,
+      400
+    ],
+    "gflops": 1.6153,
+    "gmacs": 0.8004,
+    "macs_per_pixel": 555.85,
+    "params_m": 3.3207,
+    "peak_gpu_mem_mb": 56.18,
+    "latency_ms_mean": 9.189,
+    "latency_ms_std": 0.113,
+    "res_label": "900p"
+  },
+  {
+    "model": "segformer",
+    "resolution": "1920x1080",
+    "input_shape": [
+      1,
+      3,
+      272,
+      480
+    ],
+    "gflops": 2.2167,
+    "gmacs": 1.0982,
+    "macs_per_pixel": 529.63,
+    "params_m": 3.3207,
+    "peak_gpu_mem_mb": 61.13,
+    "latency_ms_mean": 9.665,
+    "latency_ms_std": 0.126,
+    "res_label": "1080p"
+  }
+]
