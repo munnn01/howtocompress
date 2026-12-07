@@ -3,8 +3,11 @@
 
 All "Ours" numbers are loaded directly from the JSON provenance artifacts under
 `reproduction_results/outputs/` (never retyped by hand). All "Anchor" numbers
-are transcribed strictly from Wu et al., ACM MM 2025 (arXiv:2510.18409v1);
-where the paper does not report a value, the table writes `n/a (not reported)`.
+are transcribed strictly from Wu et al., ACM MM 2025 (arXiv:2510.18409v1).
+Tables pair `Ours` and `Anchor` columns only where the paper publishes numeric
+anchor values; extra `Ours`-only measurements live in dedicated `Ours`-only
+columns or sub-tables, and un-run settings or unpublished metrics are noted in
+table captions (no placeholder cells; no anchor numbers are invented).
 """
 
 from __future__ import annotations
@@ -321,7 +324,7 @@ def build_readme(repo_root: Path, results_dir: Path) -> str:
     add("> - **`Ours`** = numbers **measured in this reproduction** on 1x NVIDIA A100-40GB (Google Colab) with parallel CPU `myh264`/`libx264` encoding; all raw values live in [`reproduction_results/outputs/*.json`](reproduction_results/outputs/).")
     add("> - **`Anchor`** = numbers **reported in the paper** (Wu et al., ACM MM 2025, [arXiv:2510.18409](https://arxiv.org/abs/2510.18409)).")
     add("> - **Method naming**: The paper labels its own method \"Ours\" in several tables. To eliminate ambiguity, every table below calls the method **`How2Compress`**, and reserves **`Ours`** vs **`Anchor`** strictly for **measurement provenance**.")
-    add("> - Where the paper does not publish a numeric anchor value, the cell explicitly states `n/a (not reported)`. No anchor numbers are estimated or invented.")
+    add("> - **Paired vs. `Ours`-only presentation**: Tables pair `Ours` and `Anchor` columns only where the paper publishes numeric anchor values; additional `Ours`-only measurements are placed in dedicated `Ours`-only columns or sub-tables, and un-run paper settings or unpublished metrics are noted in table captions (no anchor numbers are estimated or invented).")
     add("")
 
     # Short Vietnamese summary (computed dynamically!)
@@ -373,13 +376,14 @@ def build_readme(repo_root: Path, results_dir: Path) -> str:
     add("")
     add(
         "All 6 MOT17 sequences (1920x1080, 25-frame chunks; 4,479 frames total). "
-        "Note: Paper Table 3 does not print a separate Mean row; `Anchor Mean` is the arithmetic mean of the 6 published per-sequence Anchor entries."
+        "Note: Paper Table 3 does not print a separate Mean row (`Anchor Mean` is the arithmetic mean of the 6 published per-sequence Anchor entries), "
+        "and reports `<= 2%` detection accuracy drop without per-sequence mAP tables, so the mAP columns below show `Ours` measurements only."
     )
     add("")
     add(
-        "| Seq | Method | Bitrate Ours (Mbps) | Bitrate Anchor (Mbps) | Δ Bitrate (Ours - Anchor) | Saving Ours (%) | Saving Anchor (%) | Δ Saving (pp) | GT mAP50-95 Ours (Δ vs Uni) | GT mAP50 Ours | Anchor mAP |"
+        "| Seq | Method | Bitrate Ours (Mbps) | Bitrate Anchor (Mbps) | Δ Bitrate (Ours - Anchor) | Saving Ours (%) | Saving Anchor (%) | Δ Saving (pp) | GT mAP50-95 Ours (Δ vs Uni) | GT mAP50 Ours |"
     )
-    add("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|")
+    add("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|")
 
     methods_t3 = [
         ("Uniform QP30", "uni", "uni", None),
@@ -411,10 +415,9 @@ def build_readme(repo_root: Path, results_dir: Path) -> str:
             m50 = det["map50_gt"]
             m95_str = f"{m95:.4f} ({m95 - uni_map95:+.4f})" if okey != "uni" else f"{m95:.4f} (ref)"
             m_label = f"{label} (q={q_acc:g})" if (okey == "accmpeg" and q_acc is not None) else label
-            anc_map_note = "n/a (not reported; <=2% drop)" if okey != "uni" else "n/a (not reported)"
             add(
                 f"| {seq} | {m_label} | {o_br:.3f} | {a_br:.3f} | {d_br} | "
-                f"{o_sav_s} | {a_sav_s} | {d_sav_s} | {m95_str} | {m50:.4f} | {anc_map_note} |"
+                f"{o_sav_s} | {a_sav_s} | {d_sav_s} | {m95_str} | {m50:.4f} |"
             )
 
     # Mean summary block for MOT17 Table 3
@@ -433,10 +436,9 @@ def build_readme(repo_root: Path, results_dir: Path) -> str:
         m95_m = mean([mot17[s]["detection"][okey]["map50_95_gt"] for s in MOT17_SEQS])
         m50_m = mean([mot17[s]["detection"][okey]["map50_gt"] for s in MOT17_SEQS])
         m95_str = f"{m95_m:.4f} ({m95_m - ours_mot_map_uni:+.4f})" if okey != "uni" else f"{m95_m:.4f} (ref)"
-        anc_map_note = "n/a (not reported; <=2% drop)" if okey != "uni" else "n/a (not reported)"
         add(
             f"| **6-Seq Mean** | {label} | **{o_br_m:.3f}** | **{a_br_m:.3f}** | **{d_br_m}** | "
-            f"**{o_sav_s}** | **{a_sav_s}** | **{d_sav_s}** | {m95_str} | {m50_m:.4f} | {anc_map_note} |"
+            f"**{o_sav_s}** | **{a_sav_s}** | **{d_sav_s}** | {m95_str} | {m50_m:.4f} |"
         )
     add("")
 
@@ -526,13 +528,14 @@ def build_readme(repo_root: Path, results_dir: Path) -> str:
     add("")
     add(
         "Zero-shot evaluation across all 7 VisDrone validation sequences (resized to 1920x1080, 2,846 frames total) "
-        "using the `MOT17-04`-trained `How2Compress` and `AccMPEG` EA checkpoints (zero retraining) with `yolo11x.pt` (`classes=[0, 2]`, person/car) against QP25 reference detections."
+        "using the `MOT17-04`-trained `How2Compress` and `AccMPEG` EA checkpoints (zero retraining) with `yolo11x.pt` (`classes=[0, 2]`, person/car) against QP25 reference detections. "
+        "Paper Table 3 reports `<= 2%` accuracy drop without per-sequence mAP tables, so the detection column below reports `Ours` mAP50 only."
     )
     add("")
     add(
-        "| Seq | Uni Ours (Mbps) | Uni Anchor (Mbps) | AccMPEG Ours (Mbps / %) | AccMPEG Anchor (Mbps / %) | Codec AQ Ours (Mbps / %) | Codec AQ Anchor (Mbps / %) | **How2Compress Ours (Mbps / %)** | **How2Compress Anchor (Mbps / %)** | Δ H2C Bitrate | H2C mAP50 Ours (Uni) | Anchor mAP |"
+        "| Seq | Uni Ours (Mbps) | Uni Anchor (Mbps) | AccMPEG Ours (Mbps / %) | AccMPEG Anchor (Mbps / %) | Codec AQ Ours (Mbps / %) | Codec AQ Anchor (Mbps / %) | **How2Compress Ours (Mbps / %)** | **How2Compress Anchor (Mbps / %)** | Δ H2C Bitrate | H2C mAP50 Ours (Uni) |"
     )
-    add("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|")
+    add("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
     for seq in VISDRONE_SEQS:
         d = visdrone[seq]
         a = ANCHOR_TABLE3_VISDRONE[seq]
@@ -545,7 +548,7 @@ def build_readme(repo_root: Path, results_dir: Path) -> str:
             f"{br['accmpeg']:.2f} ({sav['accmpeg']:.1f}%) | {a['accmpeg']:.2f} ({a['accmpeg_sav']:.1f}%) | "
             f"{br['aq']:.2f} ({sav['aq']:.1f}%) | {a['aq']:.2f} ({a['aq_sav']:.1f}%) | "
             f"**{br['ours']:.2f} ({sav['ours']:.1f}%)** | **{a['h2c']:.2f} ({a['h2c_sav']:.1f}%)** | "
-            f"{fmt_delta(br['ours'], a['h2c'], 2)} | {det['ours']['map50']:.3f} ({det['uni']['map50']:.3f}) | n/a (not reported) |"
+            f"{fmt_delta(br['ours'], a['h2c'], 2)} | {det['ours']['map50']:.3f} ({det['uni']['map50']:.3f}) |"
         )
     o_vd_uni_m = mean([visdrone[s]["bitrates_mbps"]["uni"] for s in VISDRONE_SEQS])
     a_vd_uni_m = mean([ANCHOR_TABLE3_VISDRONE[s]["uni"] for s in VISDRONE_SEQS])
@@ -564,7 +567,7 @@ def build_readme(repo_root: Path, results_dir: Path) -> str:
         f"{o_vd_acc_m:.2f} ({o_vd_acc_sav:.1f}%) | {a_vd_acc_m:.2f} ({a_vd_acc_sav:.1f}%) | "
         f"{o_vd_aq_m:.2f} ({o_vd_aq_sav:.1f}%) | {a_vd_aq_m:.2f} ({a_vd_aq_sav:.1f}%) | "
         f"**{ours_vd_h2c_mean:.2f} ({ours_vd_h2c_sav_mean:.1f}%)** | **{anc_vd_h2c_mean:.2f} ({anc_vd_h2c_sav_mean:.1f}%)** | "
-        f"**{fmt_delta(ours_vd_h2c_mean, anc_vd_h2c_mean, 2)}** | {o_vd_m50_h2c:.3f} ({o_vd_m50_uni:.3f}) | n/a (not reported) |"
+        f"**{fmt_delta(ours_vd_h2c_mean, anc_vd_h2c_mean, 2)}** | {o_vd_m50_h2c:.3f} ({o_vd_m50_uni:.3f}) |"
     )
     add("")
 
@@ -580,7 +583,9 @@ def build_readme(repo_root: Path, results_dir: Path) -> str:
     add(
         f"Evaluated on `MOT17-02` (`Uniform QP30 = {m02_uni_br:.3f} Mbps`, `GT mAP50-95 = {m02_uni_m95:.4f}`). "
         "Paper Table 5 normalizes post-compression bitrate (`Comp`) to `How2Compress (w/ RER, decay=0.1) = 1.00x` "
-        f"and flags accuracy deviation `>= 10%` in gray. In our reproduction, we normalize `Ours Comp` to `Ours w/ RER decay=0.1 (last) = {base_br:.3f} Mbps (1.00x)`."
+        f"and flags accuracy deviation `>= 10%` in gray. In our reproduction, we normalize `Ours Comp` to `Ours w/ RER decay=0.1 (last) = {base_br:.3f} Mbps (1.00x)`. "
+        f"Paper Table 5 also includes intermediate decays `0.15` (Anchor Comp `{ANCHOR_TABLE5_RER['with_rer']['0.15'][0]}` w/ RER / `{ANCHOR_TABLE5_RER['without_rer']['0.15'][0]}` w/o RER) "
+        f"and `0.25` (Anchor Comp `{ANCHOR_TABLE5_RER['with_rer']['0.25'][0]}` w/ RER / `{ANCHOR_TABLE5_RER['without_rer']['0.25'][0]}` w/o RER), which were not run here."
     )
     add("")
     add(
@@ -588,22 +593,16 @@ def build_readme(repo_root: Path, results_dir: Path) -> str:
     )
     add("|---|---:|---:|---:|---:|---:|---:|---:|---|")
     for key, label in (("with_rer", "How2Compress (w/ RER)"), ("without_rer", "How2Compress (w/o RER)")):
-        for decay in ("0.1", "0.15", "0.2", "0.25", "0.3"):
+        for decay in ("0.1", "0.2", "0.3"):
             a_comp, a_time, a_flag = ANCHOR_TABLE5_RER[key][decay]
-            if decay in rer[key]:
-                el = rer[key][decay]["last"]
-                eb = rer[key][decay]["best"]
-                o_norm = el["bitrate_mbps"] / base_br
-                add(
-                    f"| {label} | {decay} | {el['bitrate_mbps']:.3f} / {eb['bitrate_mbps']:.3f} | "
-                    f"{o_norm:.2f}x | {a_comp} | {a_time} | "
-                    f"{el['detection']['map50_95_gt']:.4f} | {el['detection']['map50_95_ref']:.4f} | {a_flag} |"
-                )
-            else:
-                add(
-                    f"| {label} | {decay} | n/a (not run) | n/a (not run) | {a_comp} | {a_time} | "
-                    f"n/a (not run) | n/a (not run) | {a_flag} |"
-                )
+            el = rer[key][decay]["last"]
+            eb = rer[key][decay]["best"]
+            o_norm = el["bitrate_mbps"] / base_br
+            add(
+                f"| {label} | {decay} | {el['bitrate_mbps']:.3f} / {eb['bitrate_mbps']:.3f} | "
+                f"{o_norm:.2f}x | {a_comp} | {a_time} | "
+                f"{el['detection']['map50_95_gt']:.4f} | {el['detection']['map50_95_ref']:.4f} | {a_flag} |"
+            )
     w_rer_ref_mean = mean([rer["with_rer"][d]["last"]["detection"]["map50_95_ref"] for d in ("0.1", "0.2", "0.3")])
     wo_rer_ref_mean = mean([rer["without_rer"][d]["last"]["detection"]["map50_95_ref"] for d in ("0.1", "0.2", "0.3")])
     w_rer_gt_mean = mean([rer["with_rer"][d]["last"]["detection"]["map50_95_gt"] for d in ("0.1", "0.2", "0.3")])
@@ -625,6 +624,11 @@ def build_readme(repo_root: Path, results_dir: Path) -> str:
     # Fig. 8a: Backbone
     add("#### Fig. 8a — EA Model Backbone Ablation (`MOT17-02`)")
     add("")
+    add(
+        f"Evaluated on `MOT17-02` for both backbones present in the codebase. Paper Fig. 8a also reports `DeepLabV3-ViT` (`{ANCHOR_FIG8A_BACKBONE['DeepLabV3-ViT']:.1f}%` saving), "
+        "which is absent from the codebase and was not run here."
+    )
+    add("")
     add("| Backbone | Bitrate Ours (Mbps) | Saving Ours (%) | Saving Anchor (Fig. 8a) | Δ Saving (pp) | GT mAP50-95 Ours | Ref mAP50-95 Ours | 1080p Latency Ours (ms) |")
     add("|---|---:|---:|---:|---:|---:|---:|---:|")
     ov_1080 = {r["model"]: r for r in overhead["flops_fig6b_fig11"] if r["res_label"] == "1080p"}
@@ -640,13 +644,16 @@ def build_readme(repo_root: Path, results_dir: Path) -> str:
         f"{ANCHOR_FIG8A_BACKBONE['SegFormer (MiT-B0)']:.1f}% | {fmt_delta(sf_d['saving_pct'], ANCHOR_FIG8A_BACKBONE['SegFormer (MiT-B0)'], 2)} | "
         f"{sf_d['detection']['map50_95_gt']:.4f} | {sf_d['detection']['map50_95_ref']:.4f} | {ov_1080['segformer']['latency_ms_mean']:.2f} |"
     )
-    add(
-        f"| DeepLabV3-ViT | n/a (not run) | n/a (not run) | {ANCHOR_FIG8A_BACKBONE['DeepLabV3-ViT']:.1f}% | n/a | n/a | n/a | n/a |"
-    )
     add("")
 
     # Fig. 8b: Backend
     add("#### Fig. 8b — Backend-Agnostic Transfer Without Retraining (`MOT17-02`, 200 frames)")
+    add("")
+    add(
+        "Evaluated on `MOT17-02` (200 frames) with `DETR-ResNet-50` without retraining EA models. "
+        f"Paper Fig. 8b also reports `YOLOv5x` accuracy deviation (`{ANCHOR_FIG8B_BACKEND[('YOLOv5x', 'How2Compress')]:+.3f}` for `How2Compress`, "
+        f"`{ANCHOR_FIG8B_BACKEND[('YOLOv5x', 'AccMPEG')]:+.3f}` for `AccMPEG`), which was not run here."
+    )
     add("")
     add("| Detector | Method | mAP50-95 Ours (Ref QP25) | Accuracy Dev. Ours (mAP50-95) | Accuracy Dev. Ours (mAP50) | Accuracy Dev. Anchor (Fig. 8b) |")
     add("|---|---|---:|---:|---:|---:|")
@@ -658,35 +665,26 @@ def build_readme(repo_root: Path, results_dir: Path) -> str:
             f"| DETR-ResNet-50 | {m_disp} | {e['detr_map50_95']:.4f} ({e['detr_ref_map50_95']:.4f}) | "
             f"{e['accuracy_deviation']:+.4f} | {e['accuracy_deviation_map50']:+.4f} | {anc_dev:+.3f} |"
         )
-    for m_disp in ("How2Compress", "AccMPEG"):
-        anc_dev = ANCHOR_FIG8B_BACKEND[("YOLOv5x", m_disp)]
-        add(
-            f"| YOLOv5x | {m_disp} | n/a (not run) | n/a (not run) | n/a (not run) | {anc_dev:+.3f} |"
-        )
     add("")
 
     # Fig. 8c: Execution Interval
     add("#### Fig. 8c — Adaptive Temporal Execution Skip Intervals (`MOT17-02`, 600 frames)")
     add("")
     add(
-        "Paper Fig. 8c plots normalized accuracy as a line chart across skip intervals `0, 1, 5, 10, 30` without printed per-point numeric labels "
-        "(§6.3 states that intervals `<= 5` do not significantly degrade accuracy)."
+        "Paper Fig. 8c plots normalized accuracy as a qualitative line chart across skip intervals `0, 1, 5, 10, 30` "
+        "relative to `k=0` (`1.0x` reference) without printing per-point numeric labels (§6.3 notes that intervals `<= 5` preserve accuracy). "
+        "The table below reports our measured `Ours` curve on `MOT17-02`."
     )
     add("")
-    add("| Skip Interval `k` | Stride (`k+1`) | Bitrate Ours (Mbps) | GT mAP50-95 Ours | Accuracy Ratio Ours (vs `k=0`, mAP50-95) | Accuracy Ratio Ours (vs `k=0`, mAP50) | Anchor (Fig. 8c) |")
-    add("|---:|---:|---:|---:|---:|---:|---|")
+    add("| Skip Interval `k` | Stride (`k+1`) | Bitrate Ours (Mbps) | GT mAP50-95 Ours | Accuracy Ratio Ours (vs `k=0`, mAP50-95) | Accuracy Ratio Ours (vs `k=0`, mAP50) |")
+    add("|---:|---:|---:|---:|---:|---:|")
     iv = ablations["interval_fig8c"]
     for k in ("0", "1", "5", "10", "30"):
         e = iv[k]
-        anc_note = (
-            "1.0x (reference)"
-            if k == "0"
-            else "n/a (not reported numerically; curve in Fig. 8c)"
-        )
         add(
             f"| {e['skip_interval']} | {e['stride']} | {e['bitrate_mbps']:.3f} | "
             f"{e['detection']['map50_95_gt']:.4f} | {e['accuracy_ratio_vs_0']:.4f}x | "
-            f"{e['accuracy_ratio_map50_vs_0']:.4f}x | {anc_note} |"
+            f"{e['accuracy_ratio_map50_vs_0']:.4f}x |"
         )
     add("")
 
@@ -703,38 +701,48 @@ def build_readme(repo_root: Path, results_dir: Path) -> str:
     add(
         f"Note: At 1080p (`272x480` EA input with `resize_factor=4`), `How2Compress` (`Ours`: `{ov_h2c_1080['gflops']:.2f} GFLOPs`, "
         f"`{ov_h2c_1080['gmacs']:.2f} GMACs`, `{ov_h2c_1080['macs_per_pixel']:.1f} MACs/px`) matches the paper's `Anchor` "
-        "`7.26 GFLOPs` and `3.58 GMACs` verbatim (`1726 MACs/px`, well below the `2000 MACs/px` mobile budget). "
+        "`7.26 GFLOPs` and `3.58 GMACs` verbatim (paper §6.2.2 also cites `1726 MACs/px` — well below the `2000 MACs/px` mobile budget — and `< 6 ms` average interleaved latency at 1080p; "
+        "peak VRAM and per-resolution `AccMPEG`/`SegFormer` numbers are not published in Fig. 11). "
         "At `<1080p`, our benchmark uses uniform `resize_factor=4` (`120x160`, `180x320`, `228x400`), whereas Fig. 11 used smaller inputs for lower resolutions."
     )
     add("")
+    add("**`How2Compress` (`MobileViTv2`) — `Ours` vs `Anchor` (Paper Fig. 6b / Fig. 11):**")
+    add("")
     add(
-        "| Model | Resolution | GFLOPs Ours | GFLOPs Anchor (Fig. 11) | GMACs Ours | GMACs Anchor (Fig. 11) | MACs/px Ours | MACs/px Anchor (§6.2.2) | Params (M) Ours | Peak VRAM Ours (MB) | Latency Ours (A100, ms) | Anchor Latency / VRAM |"
+        "| Resolution | GFLOPs Ours | GFLOPs Anchor (Fig. 11) | GMACs Ours | GMACs Anchor (Fig. 11) | MACs/px Ours | Params (M) Ours | Peak VRAM Ours (MB) | Latency Ours (A100, ms) |"
     )
-    add("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|")
+    add("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+    for row in overhead["flops_fig6b_fig11"]:
+        if row["model"] != "how2compress":
+            continue
+        res = row["res_label"]
+        anc = ANCHOR_FIG11_OVERHEAD[res]
+        add(
+            f"| {res} | {row['gflops']:.2f} | {anc['gflops']:.2f} | "
+            f"{row['gmacs']:.2f} | {anc['gmacs']:.2f} | {row['macs_per_pixel']:.1f} | "
+            f"{row['params_m']:.2f} | {row['peak_gpu_mem_mb']:.1f} | "
+            f"{row['latency_ms_mean']:.2f} ± {row['latency_ms_std']:.2f} |"
+        )
+    add("")
+    add("**Additional Baselines (`Ours` Only: `AccMPEG` & `SegFormer`):**")
+    add("")
+    add(
+        "| Model | Resolution | GFLOPs Ours | GMACs Ours | MACs/px Ours | Params (M) Ours | Peak VRAM Ours (MB) | Latency Ours (A100, ms) |"
+    )
+    add("|---|---|---:|---:|---:|---:|---:|---:|")
     model_names = {
-        "how2compress": "How2Compress (MobileViTv2)",
         "accmpeg": "AccMPEG (MobileNetV2)",
         "segformer": "SegFormer (MiT-B0)",
     }
     for row in overhead["flops_fig6b_fig11"]:
         mkey = row["model"]
-        res = row["res_label"]
         if mkey == "how2compress":
-            anc = ANCHOR_FIG11_OVERHEAD[res]
-            a_gf = f"{anc['gflops']:.2f}"
-            a_gm = f"{anc['gmacs']:.2f}"
-            a_mp = f"{anc['macs_per_pixel']:.0f}" if anc["macs_per_pixel"] is not None else "n/a (not reported)"
-            a_lat = "< 6 ms avg interleaved (§6.2.2); VRAM n/a" if res == "1080p" else "n/a (not reported)"
-        else:
-            a_gf = "n/a (not reported)"
-            a_gm = "n/a (not reported)"
-            a_mp = "n/a (not reported)"
-            a_lat = "n/a (not reported)"
+            continue
         add(
-            f"| {model_names[mkey]} | {res} | {row['gflops']:.2f} | {a_gf} | "
-            f"{row['gmacs']:.2f} | {a_gm} | {row['macs_per_pixel']:.1f} | {a_mp} | "
+            f"| {model_names[mkey]} | {row['res_label']} | {row['gflops']:.2f} | "
+            f"{row['gmacs']:.2f} | {row['macs_per_pixel']:.1f} | "
             f"{row['params_m']:.2f} | {row['peak_gpu_mem_mb']:.1f} | "
-            f"{row['latency_ms_mean']:.2f} ± {row['latency_ms_std']:.2f} | {a_lat} |"
+            f"{row['latency_ms_mean']:.2f} ± {row['latency_ms_std']:.2f} |"
         )
     add("")
 
@@ -774,8 +782,8 @@ def build_readme(repo_root: Path, results_dir: Path) -> str:
     add("#### Table 9 — Pose Estimation (`yolo11m-pose.pt`, OKS / PCK@0.2 / PCK@0.5 vs QP25 Reference)")
     add("")
     add(
-        "Paper Table 9 reports `Codec AQ`, `AccMPEG`, and `How2Compress` (it does not report `Uniform QP30`). "
-        "Note: `Anchor Mean` is computed as the arithmetic mean of the 6 published per-sequence Anchor entries."
+        "Paper Table 9 reports `Codec AQ`, `AccMPEG`, and `How2Compress` (`Anchor Mean` is the arithmetic mean of the 6 published per-sequence Anchor entries). "
+        "Additional `Ours`-only `Uniform QP30` pose measurements appear in the reference sub-table below Table 10."
     )
     add("")
     add(
@@ -783,38 +791,29 @@ def build_readme(repo_root: Path, results_dir: Path) -> str:
     )
     add("|---|---|---:|---:|---:|")
     pose = track_pose["pose_table9"]
-    pose_methods = [
+    paired_downstream_methods = [
         ("**How2Compress**", "ours", "h2c"),
         ("AccMPEG", "accmpeg", "accmpeg"),
         ("Codec AQ", "aq", "aq"),
-        ("Uniform QP30", "uniqp", None),
     ]
     for seq in MOT17_SEQS:
-        for mlabel, okey, akey in pose_methods:
+        for mlabel, okey, akey in paired_downstream_methods:
             o = pose[okey][seq]
             o_str = f"{o['oks']:.3f} / {o['pck_0.2']:.3f} / {o['pck_0.5']:.3f}"
-            if akey is not None:
-                a_oks, a_p2, a_p5 = ANCHOR_TABLE9_POSE[seq][akey]
-                a_str = f"{a_oks:.3f} / {a_p2:.3f} / {a_p5:.3f}"
-                d_str = fmt_delta(o["oks"], a_oks, 3)
-            else:
-                a_str = "n/a (not reported)"
-                d_str = "n/a"
+            a_oks, a_p2, a_p5 = ANCHOR_TABLE9_POSE[seq][akey]
+            a_str = f"{a_oks:.3f} / {a_p2:.3f} / {a_p5:.3f}"
+            d_str = fmt_delta(o["oks"], a_oks, 3)
             add(f"| {seq} | {mlabel} | {o_str} | {a_str} | {d_str} |")
-    for mlabel, okey, akey in pose_methods:
+    for mlabel, okey, akey in paired_downstream_methods:
         o_oks = mean([pose[okey][s]["oks"] for s in MOT17_SEQS])
         o_p2 = mean([pose[okey][s]["pck_0.2"] for s in MOT17_SEQS])
         o_p5 = mean([pose[okey][s]["pck_0.5"] for s in MOT17_SEQS])
         o_str = f"**{o_oks:.4f} / {o_p2:.4f} / {o_p5:.4f}**"
-        if akey is not None:
-            a_oks = mean([ANCHOR_TABLE9_POSE[s][akey][0] for s in MOT17_SEQS])
-            a_p2 = mean([ANCHOR_TABLE9_POSE[s][akey][1] for s in MOT17_SEQS])
-            a_p5 = mean([ANCHOR_TABLE9_POSE[s][akey][2] for s in MOT17_SEQS])
-            a_str = f"**{a_oks:.4f} / {a_p2:.4f} / {a_p5:.4f}**"
-            d_str = f"**{fmt_delta(o_oks, a_oks, 4)}**"
-        else:
-            a_str = "n/a (not reported)"
-            d_str = "n/a"
+        a_oks = mean([ANCHOR_TABLE9_POSE[s][akey][0] for s in MOT17_SEQS])
+        a_p2 = mean([ANCHOR_TABLE9_POSE[s][akey][1] for s in MOT17_SEQS])
+        a_p5 = mean([ANCHOR_TABLE9_POSE[s][akey][2] for s in MOT17_SEQS])
+        a_str = f"**{a_oks:.4f} / {a_p2:.4f} / {a_p5:.4f}**"
+        d_str = f"**{fmt_delta(o_oks, a_oks, 4)}**"
         add(f"| **6-Seq Mean** | {mlabel} | {o_str} | {a_str} | {d_str} |")
     add("")
 
@@ -822,42 +821,64 @@ def build_readme(repo_root: Path, results_dir: Path) -> str:
     add("")
     add(
         "Evaluated with two independent persistent ByteTrack trackers (`mot17-m.pt` / `best_MOT_1920.pt`, `persist=True`) and global Hungarian IDF1 matching. "
-        "Paper Table 10 reports `Codec AQ`, `AccMPEG`, and `How2Compress` (it does not report `Uniform QP30` or `IDSW`)."
+        "Paper Table 10 reports `Codec AQ`, `AccMPEG`, and `How2Compress` without `IDSW` or `Uniform QP30`, so `IDSW (Ours)` is an `Ours`-only column and `Uniform QP30` appears in the reference sub-table below."
     )
     add("")
     add(
-        "| Seq | Method | MOTA / MOTP / IDF1 (`Ours`) | MOTA / MOTP / IDF1 (`Anchor`) | Δ MOTA (Ours - Anchor) | IDSW (`Ours` / `Anchor`) |"
+        "| Seq | Method | MOTA / MOTP / IDF1 (`Ours`) | MOTA / MOTP / IDF1 (`Anchor`) | Δ MOTA (Ours - Anchor) | IDSW (`Ours`) |"
     )
     add("|---|---|---:|---:|---:|---:|")
     trk = track_pose["tracking_table10"]
     for seq in MOT17_SEQS:
-        for mlabel, okey, akey in pose_methods:
+        for mlabel, okey, akey in paired_downstream_methods:
             o = trk[okey][seq]
             o_str = f"{o['mota']:.3f} / {o['motp']:.3f} / {o['idf1']:.3f}"
-            if akey is not None:
-                a_mota, a_motp, a_idf1 = ANCHOR_TABLE10_TRACKING[seq][akey]
-                a_str = f"{a_mota:.3f} / {a_motp:.3f} / {a_idf1:.3f}"
-                d_str = fmt_delta(o["mota"], a_mota, 3)
-            else:
-                a_str = "n/a (not reported)"
-                d_str = "n/a"
-            add(f"| {seq} | {mlabel} | {o_str} | {a_str} | {d_str} | {o['id_switches']} / n/a |")
-    for mlabel, okey, akey in pose_methods:
+            a_mota, a_motp, a_idf1 = ANCHOR_TABLE10_TRACKING[seq][akey]
+            a_str = f"{a_mota:.3f} / {a_motp:.3f} / {a_idf1:.3f}"
+            d_str = fmt_delta(o["mota"], a_mota, 3)
+            add(f"| {seq} | {mlabel} | {o_str} | {a_str} | {d_str} | {o['id_switches']} |")
+    for mlabel, okey, akey in paired_downstream_methods:
         o_mota = mean([trk[okey][s]["mota"] for s in MOT17_SEQS])
         o_motp = mean([trk[okey][s]["motp"] for s in MOT17_SEQS])
         o_idf1 = mean([trk[okey][s]["idf1"] for s in MOT17_SEQS])
         o_idsw = sum(trk[okey][s]["id_switches"] for s in MOT17_SEQS)
         o_str = f"**{o_mota:.4f} / {o_motp:.4f} / {o_idf1:.4f}**"
-        if akey is not None:
-            a_mota = mean([ANCHOR_TABLE10_TRACKING[s][akey][0] for s in MOT17_SEQS])
-            a_motp = mean([ANCHOR_TABLE10_TRACKING[s][akey][1] for s in MOT17_SEQS])
-            a_idf1 = mean([ANCHOR_TABLE10_TRACKING[s][akey][2] for s in MOT17_SEQS])
-            a_str = f"**{a_mota:.4f} / {a_motp:.4f} / {a_idf1:.4f}**"
-            d_str = f"**{fmt_delta(o_mota, a_mota, 4)}**"
-        else:
-            a_str = "n/a (not reported)"
-            d_str = "n/a"
-        add(f"| **6-Seq Mean / Total IDSW** | {mlabel} | {o_str} | {a_str} | {d_str} | **{o_idsw}** / n/a |")
+        a_mota = mean([ANCHOR_TABLE10_TRACKING[s][akey][0] for s in MOT17_SEQS])
+        a_motp = mean([ANCHOR_TABLE10_TRACKING[s][akey][1] for s in MOT17_SEQS])
+        a_idf1 = mean([ANCHOR_TABLE10_TRACKING[s][akey][2] for s in MOT17_SEQS])
+        a_str = f"**{a_mota:.4f} / {a_motp:.4f} / {a_idf1:.4f}**"
+        d_str = f"**{fmt_delta(o_mota, a_mota, 4)}**"
+        add(f"| **6-Seq Mean / Total IDSW** | {mlabel} | {o_str} | {a_str} | {d_str} | **{o_idsw}** |")
+    add("")
+
+    add("#### `Uniform QP30` Reference — Pose & Tracking (`Ours` Only)")
+    add("")
+    add(
+        "Additional `Ours`-only `Uniform QP30` baseline measurements on the 6 MOT17 sequences (not reported in Paper Tables 9–10)."
+    )
+    add("")
+    add(
+        "| Seq | Pose: OKS / PCK@0.2 / PCK@0.5 (`Ours`) | Tracking: MOTA / MOTP / IDF1 (`Ours`) | Tracking: IDSW (`Ours`) |"
+    )
+    add("|---|---:|---:|---:|")
+    for seq in MOT17_SEQS:
+        op = pose["uniqp"][seq]
+        ot = trk["uniqp"][seq]
+        add(
+            f"| {seq} | {op['oks']:.3f} / {op['pck_0.2']:.3f} / {op['pck_0.5']:.3f} | "
+            f"{ot['mota']:.3f} / {ot['motp']:.3f} / {ot['idf1']:.3f} | {ot['id_switches']} |"
+        )
+    u_oks = mean([pose["uniqp"][s]["oks"] for s in MOT17_SEQS])
+    u_p2 = mean([pose["uniqp"][s]["pck_0.2"] for s in MOT17_SEQS])
+    u_p5 = mean([pose["uniqp"][s]["pck_0.5"] for s in MOT17_SEQS])
+    u_mota = mean([trk["uniqp"][s]["mota"] for s in MOT17_SEQS])
+    u_motp = mean([trk["uniqp"][s]["motp"] for s in MOT17_SEQS])
+    u_idf1 = mean([trk["uniqp"][s]["idf1"] for s in MOT17_SEQS])
+    u_idsw = sum(trk["uniqp"][s]["id_switches"] for s in MOT17_SEQS)
+    add(
+        f"| **6-Seq Mean / Total IDSW** | **{u_oks:.4f} / {u_p2:.4f} / {u_p5:.4f}** | "
+        f"**{u_mota:.4f} / {u_motp:.4f} / {u_idf1:.4f}** | **{u_idsw}** |"
+    )
     add("")
 
     # PET Thresholds comparison table (CPU myh264 vs YAML NVENC)
